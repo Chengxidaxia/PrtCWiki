@@ -4,6 +4,7 @@ const SESSION_COOKIE = 'prtc_session';
 const STATE_COOKIE = 'prtc_oauth_state';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const STATE_TTL_MS = 10 * 60 * 1000;
+const HANDOFF_TTL_MS = 90 * 1000;
 
 function base64UrlEncode(input) {
   return Buffer.from(input, 'utf8').toString('base64url');
@@ -47,16 +48,42 @@ function withQuery(target, key, value) {
   return `${base}${sep}${encodeURIComponent(key)}=${encodeURIComponent(value)}${hash}`;
 }
 
-function normalizeReturnTo(input) {
-  const value = String(input || '/');
-  if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return '/';
-  return value;
-}
-
-export function createAuth({ clientId, clientSecret, sessionSecret, appBaseUrl, allowedLogins }) {
+export function createAuth({
+  clientId,
+  clientSecret,
+  sessionSecret,
+  appBaseUrl,
+  allowedLogins,
+  oauthReturnOrigins = [],
+}) {
   const secureCookies = appBaseUrl.startsWith('https://');
   const callbackUrl = `${appBaseUrl}/api/auth/github/callback`;
   const allowlist = new Set((allowedLogins || []).map((login) => login.toLowerCase()));
+  const allowedReturnOrigins = new Set(
+    (oauthReturnOrigins || [])
+      .map((origin) => {
+        try {
+          return new URL(origin).origin;
+        } catch {
+          return '';
+        }
+      })
+      .filter(Boolean),
+  );
+
+  function normalizeReturnTo(input) {
+    const value = String(input || '/');
+    if (value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\')) return value;
+    try {
+      const parsed = new URL(value);
+      if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && allowedReturnOrigins.has(parsed.origin)) {
+        return parsed.toString();
+      }
+    } catch {
+      // 非法 URL，回退到首页
+    }
+    return '/';
+  }
 
   function sign(payload) {
     const body = base64UrlEncode(JSON.stringify(payload));
@@ -86,6 +113,7 @@ export function createAuth({ clientId, clientSecret, sessionSecret, appBaseUrl, 
     const cookies = parseCookies(req.headers.cookie);
     const payload = verify(cookies[SESSION_COOKIE]);
     if (!payload) return null;
+    if (payload.typ) return null;
     if (!payload.exp || payload.exp < Date.now()) return null;
     if (!payload.login) return null;
     return {
@@ -208,6 +236,27 @@ export function createAuth({ clientId, clientSecret, sessionSecret, appBaseUrl, 
       return redirectError('not_allowed');
     }
 
+    const target = normalizeReturnTo(payload.returnTo || '/');
+
+    // 跨站登录交接：把短期有效的一次性凭证交给受信任的兄弟站点，由对方换取自己的会话 Cookie
+    if (/^https?:\/\//i.test(target)) {
+      const handoff = sign({
+        typ: 'handoff',
+        uid: profile.id,
+        login: profile.login,
+        name: profile.name,
+        avatarUrl: profile.avatarUrl,
+        exp: Date.now() + HANDOFF_TTL_MS,
+      });
+      res.writeHead(302, {
+        Location: withQuery(target, 'auth_handoff', handoff),
+        'Set-Cookie': clearStateCookie(),
+        'Cache-Control': 'no-store',
+      });
+      res.end();
+      return;
+    }
+
     const session = sign({
       uid: profile.id,
       login: profile.login,
@@ -215,13 +264,43 @@ export function createAuth({ clientId, clientSecret, sessionSecret, appBaseUrl, 
       avatarUrl: profile.avatarUrl,
       exp: Date.now() + SESSION_TTL_MS,
     });
-    const target = normalizeReturnTo(payload.returnTo || '/');
     res.writeHead(302, {
       Location: target,
       'Set-Cookie': [clearStateCookie(), serializeCookie(SESSION_COOKIE, session, {
         maxAge: SESSION_TTL_MS / 1000,
         secure: secureCookies,
       })],
+      'Cache-Control': 'no-store',
+    });
+    res.end();
+  }
+
+  function handleHandoff(req, res, requestUrl) {
+    const token = requestUrl.searchParams.get('auth_handoff') || '';
+    const payload = verify(token);
+    const valid = payload && payload.typ === 'handoff' && payload.exp && payload.exp > Date.now() && payload.login;
+    if (!valid) {
+      res.writeHead(302, {
+        Location: withQuery('/', 'auth_error', 'handoff_invalid'),
+        'Cache-Control': 'no-store',
+      });
+      res.end();
+      return;
+    }
+
+    const session = sign({
+      uid: payload.uid,
+      login: payload.login,
+      name: payload.name,
+      avatarUrl: payload.avatarUrl,
+      exp: Date.now() + SESSION_TTL_MS,
+    });
+    res.writeHead(302, {
+      Location: '/',
+      'Set-Cookie': serializeCookie(SESSION_COOKIE, session, {
+        maxAge: SESSION_TTL_MS / 1000,
+        secure: secureCookies,
+      }),
       'Cache-Control': 'no-store',
     });
     res.end();
@@ -236,5 +315,5 @@ export function createAuth({ clientId, clientSecret, sessionSecret, appBaseUrl, 
     res.end(JSON.stringify({ ok: true }));
   }
 
-  return { getSession, beginOAuth, handleCallback, logout };
+  return { getSession, beginOAuth, handleCallback, handleHandoff, logout };
 }

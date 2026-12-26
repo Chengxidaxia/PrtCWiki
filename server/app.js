@@ -92,8 +92,20 @@ function mapGitHubError(error) {
 }
 
 export function createApiHandler(config) {
-  const { owner, repo, branch, dataPath, token, clientId, clientSecret, sessionSecret, appBaseUrl, allowedLogins } =
-    config;
+  const {
+    owner,
+    repo,
+    branch,
+    dataPath,
+    token,
+    clientId,
+    clientSecret,
+    sessionSecret,
+    appBaseUrl,
+    authDelegateBase,
+    allowedLogins,
+    oauthReturnOrigins,
+  } = config;
 
   const github = createGitHubClient({ token, owner, repo, branch, dataPath });
   const wiki = createWikiService(github, { dataPath });
@@ -103,6 +115,7 @@ export function createApiHandler(config) {
     sessionSecret,
     appBaseUrl,
     allowedLogins,
+    oauthReturnOrigins,
   });
 
   function isSameOrigin(req) {
@@ -152,7 +165,22 @@ export function createApiHandler(config) {
     }
 
     if (pathname === '/api/auth/github' && method === 'GET') {
+      if (authDelegateBase) {
+        // 委托主站完成 GitHub OAuth，授权成功后由主站回调本站 /api/auth/handoff 换取会话
+        const handoffUrl = `${appBaseUrl}/api/auth/handoff`;
+        res.writeHead(302, {
+          Location: `${authDelegateBase}/api/auth/github?returnTo=${encodeURIComponent(handoffUrl)}`,
+          'Cache-Control': 'no-store',
+        });
+        res.end();
+        return;
+      }
       auth.beginOAuth(req, res, url.searchParams.get('returnTo') || '/');
+      return;
+    }
+
+    if (pathname === '/api/auth/handoff' && method === 'GET') {
+      auth.handleHandoff(req, res, url);
       return;
     }
 

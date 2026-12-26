@@ -19,6 +19,7 @@ const AUTH_ERROR_MESSAGES = {
   token_exchange_failed: 'GitHub 授权码交换失败，请重试。',
   user_fetch_failed: '读取 GitHub 用户信息失败，请重试。',
   oauth_request_failed: '连接 GitHub 失败，请稍后重试。',
+  handoff_invalid: '登录凭证无效或已过期，请重新使用 GitHub 登录。',
 };
 
 function consumeAuthErrorFromUrl() {

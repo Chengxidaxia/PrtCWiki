@@ -1,0 +1,98 @@
+name: Deploy to Vercel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-production
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Restore Vercel credentials
+        env:
+          VERCEL_AUTH_JSON: ${{ secrets.VERCEL_AUTH_JSON }}
+        run: |
+          set -e
+          test -n "$VERCEL_AUTH_JSON"
+          for dir in \
+            "$HOME/.local/share/com.vercel.cli/Data" \
+            "$HOME/.local/share/com.vercel.cli" \
+            "$HOME/.config/com.vercel.cli/Data" \
+            "$HOME/.config/com.vercel.cli" \
+            "$HOME/.vercel"; do
+            mkdir -p "$dir"
+            printf '%s' "$VERCEL_AUTH_JSON" > "$dir/auth.json"
+            chmod 600 "$dir/auth.json"
+          done
+          vercel whoami --scope chengxidaxia
+
+      - name: Ensure Vercel project and link
+        run: |
+          set -e
+          vercel project create prtcwiki --scope chengxidaxia || true
+          vercel link --yes --scope chengxidaxia --project prtcwiki
+
+      - name: Sync Vercel environment variables
+        env:
+          GITHUB_TOKEN: ${{ secrets.WIKI_GITHUB_TOKEN }}
+          SESSION_SECRET: ${{ secrets.WIKI_SESSION_SECRET }}
+          APP_BASE_URL: ${{ secrets.APP_BASE_URL }}
+          GITHUB_OWNER: Chengxidaxia
+          GITHUB_REPO: traewiki-data
+          GITHUB_BRANCH: main
+          GITHUB_DATA_PATH: data
+          ALLOWED_GITHUB_LOGINS: Chengxidaxia
+          AUTH_DELEGATE_BASE: https://prtcwiki.traesite.cn
+        run: |
+          set -e
+          for key in GITHUB_TOKEN GITHUB_OWNER GITHUB_REPO GITHUB_BRANCH GITHUB_DATA_PATH SESSION_SECRET APP_BASE_URL ALLOWED_GITHUB_LOGINS AUTH_DELEGATE_BASE; do
+            value="${!key}"
+            test -n "$value"
+            printf '%s' "$value" | vercel env add "$key" --environment production,preview --force --yes >/dev/null
+            echo "synced $key"
+          done
+
+      - name: Deploy to Vercel (production)
+        id: deploy
+        run: |
+          set -o pipefail
+          vercel deploy --prod --yes --scope chengxidaxia | tee deploy.log
+          url=$(grep -oE 'https://[A-Za-z0-9._-]+\.vercel\.app' deploy.log | tail -n 1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployment URL: $url"
+
+      - name: Smoke test production deployment
+        env:
+          APP_BASE_URL: ${{ secrets.APP_BASE_URL }}
+        run: |
+          set -e
+          echo "== project aliases"
+          vercel alias ls --scope chengxidaxia || true
+          echo "== health via APP_BASE_URL ($APP_BASE_URL)"
+          curl -fsS -m 30 "$APP_BASE_URL/api/health"
+          echo
+          echo "== bootstrap status"
+          curl -sS -m 30 -o /dev/null -w "bootstrap=%{http_code}\n" "$APP_BASE_URL/api/wiki/bootstrap"
+          echo "== page status"
+          curl -sS -m 30 -o /dev/null -w "page=%{http_code}\n" "$APP_BASE_URL/api/pages/Wikipedia"
+          echo "== auth delegate redirect"
+          curl -sS -m 30 -o /dev/null -w "auth=%{http_code} -> %{redirect_url}\n" "$APP_BASE_URL/api/auth/github"

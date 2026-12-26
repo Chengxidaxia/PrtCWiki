@@ -50,17 +50,25 @@ export function loadConfig() {
   const clientSecret = process.env.GITHUB_CLIENT_SECRET || '';
   const sessionSecret = process.env.SESSION_SECRET || '';
   const appBaseUrl = (process.env.APP_BASE_URL || `http://localhost:${port}`).replace(/\/+$/, '');
+  const authDelegateBase = (process.env.AUTH_DELEGATE_BASE || '').replace(/\/+$/, '');
   const allowedLogins = (process.env.ALLOWED_GITHUB_LOGINS || owner)
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean);
+  const oauthReturnOrigins = (process.env.OAUTH_RETURN_ORIGINS || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
 
-  const missing = Object.entries({
+  const required = {
     GITHUB_TOKEN: token,
-    GITHUB_CLIENT_ID: clientId,
-    GITHUB_CLIENT_SECRET: clientSecret,
     SESSION_SECRET: sessionSecret,
-  })
+  };
+  if (!authDelegateBase) {
+    required.GITHUB_CLIENT_ID = clientId;
+    required.GITHUB_CLIENT_SECRET = clientSecret;
+  }
+  const missing = Object.entries(required)
     .filter(([, value]) => !value)
     .map(([key]) => key);
   if (missing.length) {
@@ -81,6 +89,8 @@ export function loadConfig() {
     clientSecret,
     sessionSecret,
     appBaseUrl,
+    authDelegateBase,
     allowedLogins,
+    oauthReturnOrigins,
   };
 }
