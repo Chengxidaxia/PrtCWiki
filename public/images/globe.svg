@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <defs>
+    <radialGradient id="globeFill" cx="34%" cy="28%" r="82%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".5" stop-color="#c5def5"/>
+      <stop offset="1" stop-color="#6b9bcc"/>
+    </radialGradient>
+    <linearGradient id="badgeFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f6fd0"/>
+      <stop offset="1" stop-color="#6a5cff"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="106" cy="196" rx="66" ry="10" fill="#1f3a5f" opacity=".12"/>
+  <circle cx="106" cy="106" r="76" fill="url(#globeFill)" stroke="#3c6794" stroke-width="2.5"/>
+  <ellipse cx="106" cy="106" rx="76" ry="27" fill="none" stroke="#4a7aa8" stroke-width="2.2" opacity=".75"/>
+  <ellipse cx="106" cy="106" rx="34" ry="76" fill="none" stroke="#4a7aa8" stroke-width="2.2" opacity=".75"/>
+  <path d="M31 106h150M39 75c38 15 96 15 134 0M39 137c38-15 96-15 134 0" fill="none" stroke="#4a7aa8" stroke-width="2.2" opacity=".6"/>
+  <circle cx="180" cy="50" r="22" fill="url(#badgeFill)"/>
+  <path d="M170 50l7 7 13-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 38l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#f5b324"/>
+</svg>

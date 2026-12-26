@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <defs>
+    <linearGradient id="ssWindow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#edf5fc"/>
+    </linearGradient>
+    <linearGradient id="ssHead" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1f5fa8"/>
+      <stop offset="1" stop-color="#3d8bd8"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="110" cy="198" rx="70" ry="10" fill="#1f3a5f" opacity=".12"/>
+  <rect x="26" y="44" width="168" height="126" rx="14" fill="url(#ssWindow)" stroke="#39618c" stroke-width="2.5"/>
+  <path d="M26 58a14 14 0 0 1 14-14h140a14 14 0 0 1 14 14v18H26z" fill="url(#ssHead)"/>
+  <circle cx="46" cy="60" r="5" fill="#ff6b6b"/>
+  <circle cx="62" cy="60" r="5" fill="#ffd35c"/>
+  <circle cx="78" cy="60" r="5" fill="#6fe08a"/>
+  <rect x="44" y="94" width="58" height="52" rx="8" fill="#cfe3f8"/>
+  <path d="M73 104l-12 18h10l-3 16 15-22H72z" fill="#2f6fd0"/>
+  <rect x="116" y="96" width="58" height="9" rx="4.5" fill="#1f3a5f" opacity=".75"/>
+  <rect x="116" y="116" width="46" height="7" rx="3.5" fill="#7a94b1" opacity=".8"/>
+  <rect x="116" y="133" width="54" height="7" rx="3.5" fill="#7a94b1" opacity=".6"/>
+  <path d="M176 30c10 4 16 12 16 24" fill="none" stroke="#f5b324" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="192" cy="58" r="6" fill="#f5b324"/>
+</svg>

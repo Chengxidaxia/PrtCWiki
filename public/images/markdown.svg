@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <defs>
+    <linearGradient id="mdPaper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eef4fb"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="110" cy="198" rx="68" ry="10" fill="#1f3a5f" opacity=".12"/>
+  <rect x="42" y="28" width="136" height="162" rx="14" fill="url(#mdPaper)" stroke="#39618c" stroke-width="2.5"/>
+  <path d="M126 28h36a14 14 0 0 1 14 14v36z" fill="#d7e6f7" stroke="#39618c" stroke-width="2.5"/>
+  <g fill="none" stroke="#1f3a5f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 138V88l22 26 22-26v50"/>
+    <path d="M142 88v50m0 0l-15-15m15 15l15-15"/>
+  </g>
+  <rect x="64" y="156" width="92" height="7" rx="3.5" fill="#8fa8c4"/>
+</svg>

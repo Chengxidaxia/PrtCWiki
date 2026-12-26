@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <defs>
+    <linearGradient id="mwBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f6fd0"/>
+      <stop offset="1" stop-color="#1c4f9c"/>
+    </linearGradient>
+    <linearGradient id="mwPaper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eaf2fb"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="110" cy="198" rx="68" ry="10" fill="#1f3a5f" opacity=".12"/>
+  <g transform="rotate(-5 110 110)">
+    <rect x="46" y="30" width="128" height="160" rx="10" fill="url(#mwPaper)" stroke="#39618c" stroke-width="2.5"/>
+    <rect x="46" y="30" width="128" height="34" rx="10" fill="url(#mwBlue)"/>
+    <rect x="46" y="52" width="128" height="12" fill="url(#mwBlue)"/>
+    <circle cx="66" cy="47" r="5" fill="#fff" opacity=".85"/>
+    <rect x="80" y="42" width="44" height="9" rx="4.5" fill="#fff" opacity=".75"/>
+    <rect x="64" y="82" width="92" height="9" rx="4.5" fill="#1f3a5f" opacity=".78"/>
+    <rect x="64" y="102" width="78" height="7" rx="3.5" fill="#6b87a6" opacity=".65"/>
+    <rect x="64" y="119" width="86" height="7" rx="3.5" fill="#6b87a6" opacity=".65"/>
+    <rect x="64" y="136" width="58" height="7" rx="3.5" fill="#6b87a6" opacity=".65"/>
+    <rect x="64" y="160" width="40" height="15" rx="7.5" fill="#2f6fd0" opacity=".85"/>
+  </g>
+  <g transform="translate(158 144)">
+    <circle cx="0" cy="0" r="30" fill="#f5b324"/>
+    <circle cx="0" cy="-11" r="13" fill="#ffd35c"/>
+    <circle cx="11" cy="6" r="13" fill="#ffd35c"/>
+    <circle cx="-11" cy="6" r="13" fill="#ffd35c"/>
+    <circle cx="0" cy="0" r="6" fill="#c77f00"/>
+  </g>
+</svg>
